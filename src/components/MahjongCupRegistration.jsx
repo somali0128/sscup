@@ -14,10 +14,10 @@ function MahjongCupRegistration() {
     // 处理从外部跳转的锚点（只计算navbar高度）
     const hash = window.location.hash.slice(1);
     if (hash) {
-      setActiveSection(hash);
       const element = document.getElementById(hash);
-      if (element) {
-        setTimeout(() => {
+      setTimeout(() => {
+        setActiveSection(hash);
+        if (element) {
           // 从外部跳转时，只计算navbar高度，banner是页面的一部分应该可见
           const navbarHeight = 64; // h-16 = 64px
           const offset = navbarHeight;
@@ -27,8 +27,8 @@ function MahjongCupRegistration() {
             top: elementPosition - offset,
             behavior: 'smooth'
           });
-        }, 100);
-      }
+        }
+      }, 100);
     }
   }, [location.hash]);
 

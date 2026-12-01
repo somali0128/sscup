@@ -23,10 +23,10 @@ function StreetFighterRegistration() {
   useEffect(() => {
     const hash = window.location.hash.slice(1);
     if (hash) {
-      setActiveSection(hash);
       const element = document.getElementById(hash);
-      if (element) {
-        setTimeout(() => {
+      setTimeout(() => {
+        setActiveSection(hash);
+        if (element) {
           const navbarHeight = 64;
           const topNavHeight = 70;
           const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
@@ -34,8 +34,8 @@ function StreetFighterRegistration() {
             top: elementPosition - navbarHeight - topNavHeight,
             behavior: 'smooth',
           });
-        }, 100);
-      }
+        }
+      }, 100);
     }
   }, [location.hash]);
 
