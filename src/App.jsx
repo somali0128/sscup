@@ -53,8 +53,8 @@ function HomePage() {
         if (isCurrentRequest) {
           setLoadError(
             didTimeout
-              ? '俱乐部数据请求超时，请稍后重试。'
-              : '俱乐部数据暂时无法加载，请稍后重试。',
+              ? '活动数据请求超时，请稍后重试。'
+              : '活动数据暂时无法加载，请稍后重试。',
           );
         }
       } finally {
@@ -93,22 +93,25 @@ function HomePage() {
   return (
     <>
       <Hero
-        matches={clubData?.pastMatches}
+        recentMatches={clubData?.recentMatches}
+        pastMatches={clubData?.pastMatches}
         isLoading={isLoading}
       />
       {isLoading && (
-        <div className="py-16 text-center text-gray-500" role="status">正在加载俱乐部数据…</div>
+        <div className="bg-[#071827] py-16 text-center text-slate-400" role="status">正在加载活动数据…</div>
       )}
       {loadError && (
-        <div className="mx-auto my-12 max-w-3xl rounded-xl border border-red-200 bg-red-50 px-6 py-5 text-center text-red-700" role="alert">
+        <div className="bg-[#071827] px-4 py-12">
+        <div className="mx-auto max-w-3xl rounded-xl border border-red-400/30 bg-red-500/10 px-6 py-5 text-center text-red-200" role="alert">
           <p>{loadError}</p>
           <button
             type="button"
-            className="mt-3 rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+            className="mt-3 rounded-md bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2 focus:ring-offset-[#071827]"
             onClick={() => setReloadKey((key) => key + 1)}
           >
             重新加载
           </button>
+        </div>
         </div>
       )}
       {clubData && (

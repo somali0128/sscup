@@ -11,8 +11,8 @@ function Navbar() {
 
   const navItems = [
     { name: '首页', href: '#home' },
-    { name: '近期比赛', href: '#recent-matches' },
-    { name: '往期比赛', href: '#past-matches' },
+    { name: '近期活动', href: '#recent-matches' },
+    { name: '往期活动', href: '#past-matches' },
     { name: '排行榜', href: '#leaderboard' },
     { name: '无畏契约轮盘', href: '/valorant' },
     // { name: '查询功能', href: '#search' },
@@ -43,7 +43,7 @@ function Navbar() {
   };
 
   return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#071827]/90 backdrop-blur-md">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
@@ -53,7 +53,7 @@ function Navbar() {
               alt="S&S Cup Logo" 
               className="h-10 w-auto"
             />
-            <span className="ml-2 text-xl font-bold text-[#1E90FF]">臭鱼烂虾杯</span>
+            <span className="ml-2 text-xl font-black text-white">臭鱼烂虾杯</span>
           </div>
 
           {/* Desktop Navigation */}
@@ -64,7 +64,7 @@ function Navbar() {
                   key={item.name}
                   href={isRegistrationPage && !item.href.startsWith('/') ? `/${item.href}` : item.href}
                   onClick={(e) => handleNavClick(e, item.href)}
-                  className="text-gray-700 hover:text-[#1E90FF] px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
+                  className="text-slate-300 hover:text-[#66f5d1] px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200"
                 >
                   {item.name}
                 </a>
@@ -76,7 +76,9 @@ function Navbar() {
           <div className="md:hidden">
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-md text-gray-700 hover:text-[#1E90FF] hover:bg-gray-100 focus:outline-none transition-colors"
+              aria-label={isOpen ? '关闭菜单' : '打开菜单'}
+              aria-expanded={isOpen}
+              className="inline-flex items-center justify-center p-2 rounded-md text-slate-200 hover:text-[#66f5d1] hover:bg-white/10 focus:outline-none transition-colors"
             >
               <svg
                 className="h-6 w-6"
@@ -108,7 +110,7 @@ function Navbar() {
       {/* Mobile Navigation */}
       {isOpen && (
         <div className="md:hidden">
-          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+          <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-[#071827] border-t border-white/10">
             {navItems.map((item) => (
               <a
                 key={item.name}
@@ -117,7 +119,7 @@ function Navbar() {
                   handleNavClick(e, item.href);
                   setIsOpen(false);
                 }}
-                className="text-gray-700 hover:text-[#1E90FF] block px-3 py-2 rounded-md text-base font-medium transition-colors"
+                className="text-slate-200 hover:text-[#66f5d1] hover:bg-white/5 block px-3 py-2 rounded-md text-base font-medium transition-colors"
               >
                 {item.name}
               </a>

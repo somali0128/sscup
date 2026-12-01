@@ -76,6 +76,14 @@ section[id] {
   mask-image: linear-gradient(to bottom, black, transparent 92%);
 }
 
+.section-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black, transparent 75%);
+}
+
 .hero-float {
   animation: hero-float 6s ease-in-out infinite;
 }
@@ -194,11 +202,11 @@ section[id] {
 @keyframes champion-breathe {
   0%, 100% {
     transform: translateY(0);
-    box-shadow: 0 24px 55px rgba(211, 164, 24, 0.16);
+    box-shadow: 0 24px 60px rgba(255, 220, 85, 0.1);
   }
   50% {
     transform: translateY(-5px);
-    box-shadow: 0 30px 65px rgba(211, 164, 24, 0.26);
+    box-shadow: 0 30px 75px rgba(255, 220, 85, 0.2);
   }
 }
 

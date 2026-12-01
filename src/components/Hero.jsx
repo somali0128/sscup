@@ -1,42 +1,18 @@
 import { useState } from 'react';
+import {
+  buildFeaturedActivities,
+  formatActivityDate,
+  getActivityActions,
+} from '../lib/activities';
+import { linkProps } from '../lib/site';
+import { ExternalIcon, KindTag, StatusPill } from './ui';
 
-const communityGames = ['街霸 6', '雀魂', '无畏契约', '玩家社区'];
+const communityGames = ['无畏契约', '街霸 6', '雀魂', '骗子酒馆', 'Rat Game', '每周游戏联动'];
 
 const getMatchArtwork = (title = '') => {
   if (title.includes('街霸')) return '/sf6.png';
   if (title.includes('雀魂') || title.includes('麻将')) return '/header_schinese.jpg';
   return null;
-};
-
-const getMatchAction = (match) => {
-  if (!match) {
-    return { label: '浏览近期赛事', href: '#recent-matches' };
-  }
-
-  if (match.status === '征集中') {
-    return {
-      label: '立即报名',
-      href: match.actionHref || '/mahjong-cup-registration',
-    };
-  }
-
-  if (match.status === '已完赛' && match.actionHref) {
-    return { label: '查看最新战报', href: match.actionHref };
-  }
-
-  return { label: '查看赛事动态', href: '#recent-matches' };
-};
-
-const getStatusStyle = (status) => {
-  if (status === '征集中') return 'border-[#ffdc55]/50 bg-[#ffdc55] text-[#091722]';
-  if (status === '已完赛') return 'border-white/20 bg-white/10 text-white';
-  return 'border-[#66f5d1]/40 bg-[#66f5d1]/15 text-[#8fffe4]';
-};
-
-const formatMatchDate = (date) => {
-  const parts = date?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (!parts) return date || '下一场，等你来战';
-  return `${parts[1]}年${Number(parts[2])}月${Number(parts[3])}日完赛`;
 };
 
 function ArrowIcon() {
@@ -71,9 +47,9 @@ function MatchCard({
   isOutgoing,
   onShuffleEnd,
 }) {
-  const action = getMatchAction(match);
+  const { primary, secondary } = getActivityActions(match);
+  const cardLink = primary?.href ? primary : secondary;
   const artwork = getMatchArtwork(match?.title);
-  const isExternal = /^https?:\/\//i.test(action.href);
   const hasMultipleMatches = matchCount > 1;
 
   return (
@@ -104,7 +80,7 @@ function MatchCard({
         <div className="absolute inset-0 bg-gradient-to-t from-[#0d2437] via-[#0d2437]/20 to-transparent" />
         <div aria-hidden="true" className="absolute -right-10 -top-8 text-[9rem] font-black leading-none text-white/[0.08] sm:text-[12rem]">S&amp;S</div>
         <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/15 bg-[#071827]/75 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md">
-          {isLoading ? '同步赛场情报' : 'Featured match'}
+          {isLoading ? '同步活动情报' : match?.status === '征集中' ? 'Up next' : 'Latest event'}
         </div>
 
         {hasMultipleMatches && isActive && (
@@ -114,7 +90,7 @@ function MatchCard({
             </span>
             <button
               type="button"
-              aria-label="下一场赛事"
+              aria-label="下一个活动"
               onClick={onChangeMatch}
               className="inline-flex h-8 w-8 items-center justify-center rounded-full transition hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-[#ffdc55]"
             >
@@ -132,51 +108,66 @@ function MatchCard({
 
       <div className="relative p-5 sm:p-7">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className={`rounded-full border px-3 py-1 text-xs font-bold tracking-wide ${getStatusStyle(match?.status)}`}>
-            {isLoading ? '数据同步中' : match?.status || '新赛程筹备中'}
-          </span>
-          <span className="text-sm text-slate-400">{formatMatchDate(match?.date)}</span>
+          <div className="flex items-center gap-2">
+            {isLoading || !match ? (
+              <span className="rounded-full border border-[#66f5d1]/40 bg-[#66f5d1]/15 px-3 py-1 text-xs font-bold tracking-wide text-[#8fffe4]">
+                {isLoading ? '数据同步中' : '新活动筹备中'}
+              </span>
+            ) : (
+              <>
+                <StatusPill status={match.status} />
+                <KindTag activity={match} />
+              </>
+            )}
+          </div>
+          <span className="text-sm text-slate-400">{match ? formatActivityDate(match) : '时间待定'}</span>
         </div>
         <h2 className="mt-5 text-2xl font-black tracking-tight sm:text-3xl">
-          {match?.title || '下一场比赛正在筹备'}
+          {match?.title || '下一场活动正在筹备'}
         </h2>
         <p className="mt-3 min-h-12 text-sm leading-6 text-slate-300 sm:text-base">
-          {match?.description || '关注赛事动态，选择你擅长的游戏，和新老朋友一起上场。'}
+          {match?.description || '关注活动动态，挑一个你喜欢的游戏，和新老朋友一起上车。'}
         </p>
         <div className="mt-6 flex items-center justify-between border-t border-white/10 pt-5">
-          <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#66f5d1]">Play · Meet · Enjoy</span>
-          <a
-            href={action.href}
-            target={isExternal ? '_blank' : undefined}
-            rel={isExternal ? 'noopener noreferrer' : undefined}
-            tabIndex={isActive ? 0 : -1}
-            aria-label={`${action.label}：${match?.title || '近期赛事'}`}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 transition hover:border-[#ffdc55] hover:bg-[#ffdc55] hover:text-[#091722] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffdc55]"
-          >
-            <ArrowIcon />
-          </a>
+          {secondary ? (
+            <a
+              href={secondary.href}
+              {...linkProps(secondary.href)}
+              tabIndex={isActive ? 0 : -1}
+              className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.16em] text-[#66f5d1] transition hover:text-[#ffdc55] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffdc55]"
+            >
+              {secondary.label}
+              <ExternalIcon />
+            </a>
+          ) : (
+            <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#66f5d1]">Play · Meet · Enjoy</span>
+          )}
+          {cardLink && (
+            <a
+              href={cardLink.href}
+              {...linkProps(cardLink.href)}
+              tabIndex={isActive ? 0 : -1}
+              aria-label={`${cardLink.label}：${match?.title || '近期活动'}`}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/10 transition hover:border-[#ffdc55] hover:bg-[#ffdc55] hover:text-[#091722] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffdc55]"
+            >
+              <ArrowIcon />
+            </a>
+          )}
         </div>
       </div>
     </article>
   );
 }
 
-function Hero({ matches = [], isLoading = false }) {
-  const orderedMatches = [...matches]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 3)
-    .map((match) => ({
-      ...match,
-      status: match.status || '已完赛',
-      actionHref: match.actionHref || match.resultLink,
-    }));
+function Hero({ recentMatches = [], pastMatches = [], isLoading = false }) {
+  const orderedMatches = buildFeaturedActivities(recentMatches, pastMatches);
   const matchCount = orderedMatches.length;
   const [activeIndex, setActiveIndex] = useState(0);
   const [isShuffling, setIsShuffling] = useState(false);
   const safeActiveIndex = matchCount ? activeIndex % matchCount : 0;
   const featuredMatch = orderedMatches[safeActiveIndex];
-  const action = getMatchAction(featuredMatch);
-  const isExternal = /^https?:\/\//i.test(action.href);
+  const action = getActivityActions(featuredMatch).primary
+    || { label: '查看近期活动', href: '#recent-matches' };
 
   const shuffleToNextMatch = () => {
     if (matchCount < 2 || isShuffling) return;
@@ -214,14 +205,13 @@ function Hero({ matches = [], isLoading = false }) {
           </h1>
 
           <p className="mt-7 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-            不论段位，不限游戏。来打一场属于自己的比赛，认识一群愿意认真玩、开心赢的朋友。
+            不论段位，不限游戏。每周都有新的游戏联动，不定期还有正式赛事——叫上朋友，来认识一群愿意认真玩、开心玩的人。
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
               href={action.href}
-              target={isExternal ? '_blank' : undefined}
-              rel={isExternal ? 'noopener noreferrer' : undefined}
+              {...linkProps(action.href)}
               className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#ffdc55] px-6 py-3 font-bold text-[#091722] shadow-[0_12px_40px_rgba(255,220,85,0.18)] transition hover:-translate-y-0.5 hover:bg-[#ffe57e] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ffdc55]"
             >
               {action.label}
@@ -231,13 +221,13 @@ function Hero({ matches = [], isLoading = false }) {
               href="#about"
               className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/20 bg-white/[0.06] px-6 py-3 font-semibold text-white backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-white/35 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
-              认识臭鱼烂虾杯
+              认识我们
             </a>
           </div>
 
           <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3 text-sm text-slate-400">
-            <span className="flex items-center gap-2"><b className="text-[#66f5d1]">01</b> 所有水平皆可报名</span>
-            <span className="flex items-center gap-2"><b className="text-[#66f5d1]">02</b> 小游戏，整大活</span>
+            <span className="flex items-center gap-2"><b className="text-[#66f5d1]">01</b> 新手老手都欢迎</span>
+            <span className="flex items-center gap-2"><b className="text-[#66f5d1]">02</b> 每周游戏联动</span>
             <span className="flex items-center gap-2"><b className="text-[#66f5d1]">03</b> 快乐第一</span>
           </div>
         </div>
@@ -271,7 +261,7 @@ function Hero({ matches = [], isLoading = false }) {
       </div>
 
       <div className="relative border-y border-white/10 bg-[#05121f]/80 py-3 backdrop-blur-sm">
-        <div className="overflow-hidden" aria-label={`比赛项目：${communityGames.join('、')}`}>
+        <div className="overflow-hidden" aria-label={`活动游戏：${communityGames.join('、')}`}>
           <div aria-hidden="true" className="hero-marquee-track whitespace-nowrap text-xs font-bold uppercase tracking-[0.22em] text-slate-400">
             {[0, 1].map((group) => (
               <div key={group} className="hero-marquee-group">
