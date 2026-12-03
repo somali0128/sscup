@@ -48,6 +48,12 @@ export function formatActivityDate(activity) {
 
 export const isExternalHref = (href = '') => /^https?:\/\//i.test(href);
 
+/** Card artwork set on the activity itself: an http(s) URL or a site path like /activities/x.webp. */
+export function getActivityImage(activity) {
+  const url = activity?.imageUrl || '';
+  return /^https?:\/\//i.test(url) || /^\/(?!\/)/.test(url) ? url : '';
+}
+
 /**
  * primary: the main call to action. secondary: an extra link (e.g. a Steam page).
  * Open activities without their own registration page send people to the
@@ -62,6 +68,12 @@ export function getActivityActions(activity) {
   const link = href ? { label: activity.actionLabel || '', href } : null;
 
   if (activity.status === '征集中') {
+    if (activity.signupHref) {
+      return {
+        primary: { label: '进群报名', href: activity.signupHref },
+        secondary: link ? { label: link.label || '活动详情', href } : null,
+      };
+    }
     if (link && href.startsWith('/')) {
       return { primary: { label: link.label || '立即报名', href }, secondary: null };
     }

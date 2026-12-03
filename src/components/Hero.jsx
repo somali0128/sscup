@@ -3,6 +3,7 @@ import {
   buildFeaturedActivities,
   formatActivityDate,
   getActivityActions,
+  getActivityImage,
 } from '../lib/activities';
 import { linkProps } from '../lib/site';
 import { ExternalIcon, KindTag, StatusPill } from './ui';
@@ -49,7 +50,8 @@ function MatchCard({
 }) {
   const { primary, secondary } = getActivityActions(match);
   const cardLink = primary?.href ? primary : secondary;
-  const artwork = getMatchArtwork(match?.title);
+  const customArtwork = getActivityImage(match);
+  const artwork = customArtwork || getMatchArtwork(match?.title);
   const hasMultipleMatches = matchCount > 1;
 
   return (
@@ -72,13 +74,13 @@ function MatchCard({
           <img
             src={artwork}
             alt=""
-            className="h-full w-full object-cover opacity-85"
+            className={`h-full w-full object-cover ${customArtwork ? '' : 'opacity-85'}`}
           />
         ) : (
           <div className="h-full w-full bg-[linear-gradient(135deg,#1376ff_0%,#0a3654_50%,#00b99a_100%)]" />
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0d2437] via-[#0d2437]/20 to-transparent" />
-        <div aria-hidden="true" className="absolute -right-10 -top-8 text-[9rem] font-black leading-none text-white/[0.08] sm:text-[12rem]">S&amp;S</div>
+        <div className={`absolute inset-0 bg-gradient-to-t from-[#0d2437] to-transparent ${customArtwork ? 'via-transparent' : 'via-[#0d2437]/20'}`} />
+        {!customArtwork && <div aria-hidden="true" className="absolute -right-10 -top-8 text-[9rem] font-black leading-none text-white/[0.08] sm:text-[12rem]">S&amp;S</div>}
         <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-white/15 bg-[#071827]/75 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] backdrop-blur-md">
           {isLoading ? '同步活动情报' : match?.status === '征集中' ? 'Up next' : 'Latest event'}
         </div>
@@ -99,11 +101,13 @@ function MatchCard({
           </div>
         )}
 
-        <img
-          src="/sscup.png"
-          alt="S&S Cup Logo"
-          className="absolute bottom-3 right-4 h-20 w-20 object-contain drop-shadow-2xl sm:h-24 sm:w-24"
-        />
+        {!customArtwork && (
+          <img
+            src="/sscup.png"
+            alt="S&S Cup Logo"
+            className="absolute bottom-3 right-4 h-20 w-20 object-contain drop-shadow-2xl sm:h-24 sm:w-24"
+          />
+        )}
       </div>
 
       <div className="relative p-5 sm:p-7">

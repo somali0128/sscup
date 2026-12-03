@@ -1,4 +1,4 @@
-import { formatActivityDate, getActivityActions, getActivityDate, isUpcoming } from '../lib/activities';
+import { formatActivityDate, getActivityActions, getActivityDate, getActivityImage, isUpcoming } from '../lib/activities';
 import { darkCard, focusRing, linkProps } from '../lib/site';
 import {
   ArrowIcon,
@@ -20,12 +20,23 @@ function FeaturedActivity({ activity }) {
   }
 
   const { primary, secondary } = getActivityActions(activity);
+  const image = getActivityImage(activity);
 
   return (
     <article className="relative isolate min-h-[25rem] overflow-hidden rounded-[1.75rem] border border-white/15 bg-[#0d2437] p-6 shadow-[0_35px_90px_rgba(0,0,0,0.35)] sm:p-8">
-      <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_90%_10%,rgba(0,214,180,0.28),transparent_40%),radial-gradient(circle_at_0%_100%,rgba(19,118,255,0.35),transparent_48%)]" />
-      <div aria-hidden="true" className="section-grid absolute inset-0 -z-10 opacity-30" />
-      <div aria-hidden="true" className="absolute -right-5 top-6 -z-10 text-[7rem] font-black leading-none text-white/[0.05] sm:text-[9rem]">S&amp;S</div>
+      {image ? (
+        <>
+          <img src={image} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0d2437] via-[#0d2437]/85 to-[#0d2437]/10" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-[#0d2437] via-transparent to-[#0d2437]/40" />
+        </>
+      ) : (
+        <>
+          <div aria-hidden="true" className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_90%_10%,rgba(0,214,180,0.28),transparent_40%),radial-gradient(circle_at_0%_100%,rgba(19,118,255,0.35),transparent_48%)]" />
+          <div aria-hidden="true" className="section-grid absolute inset-0 -z-10 opacity-30" />
+          <div aria-hidden="true" className="absolute -right-5 top-6 -z-10 text-[7rem] font-black leading-none text-white/[0.05] sm:text-[9rem]">S&amp;S</div>
+        </>
+      )}
 
       <div className="flex h-full min-h-[21rem] flex-col">
         <div className="flex flex-wrap items-center justify-between gap-3">
