@@ -70,7 +70,7 @@ export function getActivityActions(activity) {
   if (activity.status === '征集中') {
     if (activity.signupHref) {
       return {
-        primary: { label: '进群报名', href: activity.signupHref },
+        primary: { label: '立刻参加', href: activity.signupHref },
         secondary: link ? { label: link.label || '活动详情', href } : null,
       };
     }
@@ -78,7 +78,7 @@ export function getActivityActions(activity) {
       return { primary: { label: link.label || '立即报名', href }, secondary: null };
     }
     return {
-      primary: { label: '进群报名', href: '#join' },
+      primary: { label: '立刻参加', href: '#join' },
       secondary: link ? { label: link.label || '活动详情', href } : null,
     };
   }
